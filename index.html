@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>index.html</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countdown to Your Bday, Babe! 💕</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet"> <!-- main title -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet"> <!-- urdu -->
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;700&display=swap" rel="stylesheet"> <!-- EB Garamond -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet"> <!-- Dancing Script -->
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #070436;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #fff;
+            overflow: hidden;
+            position: relative; /* helps with absolute positioning */
+        }
+        .countdown-container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1; /* just in case */
+        }
+        h1 {
+            font-size: 2.5em;
+            color: #C2B561;
+            font-family: 'Great Vibes', cursive;
+        }
+        #countdown {
+            font-size: 2em;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .time-unit {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 5px;
+            min-width: 50px;
+            text-align: center;
+            position: relative;
+        }
+        .time-label {
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+        .flip {
+            animation: flip 0.6s ease;
+        }
+        @keyframes flip {
+            0% { transform: rotateX(0deg); }
+            50% { transform: rotateX(90deg); }
+            100% { transform: rotateX(0deg); }
+        }
+        .urdu-note {
+            font-family: 'Noto+Nastaliq+Urdu', serif;
+            font-size: 1.2em;
+            direction: rtl;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10; /* modal on top of page content */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #070436;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 80%;
+            color: #fff;
+            position: relative;
+            z-index: 11; /* modal box itself */
+        }
+        .modal-content h2 {
+            color: #FF8282;
+            font-family: 'EB Garamond', serif;
+            font-weight: 700;
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+        .modal-content p {
+            color: #FF8282;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4em;
+            line-height: 1.4;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close:hover {
+            color: #FF8282;
+            cursor: pointer;
+        }
+        .confetti {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #C2B561;
+            animation: confetti-fall 3s linear;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(var(--end-rot, 720deg)); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="countdown-container">
+        <h1>Celebrating My Baby's Birthday  In</h1>
+        <div id="countdown">
+            <div class="time-unit"><span id="days">0</span><div class="time-label">d</div></div>
+            <div class="time-unit"><span id="hours">0</span><div class="time-label">h</div></div>
+            <div class="time-unit"><span id="minutes">0</span><div class="time-label">m</div></div>
+            <div class="time-unit"><span id="seconds">0</span><div class="time-label">s</div></div>
+        </div>
+        <p class="urdu-note">میری زندگی کے سب سے خوبصورت حصے کو 💛</p>
+    </div>
+
+    <div id="celebrationModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>HAPPPPYYYYYY BIRTHDDDDAAAAYYYYYYYYYY BABBBBBYYYYYYYYYYY</h2>
+            <p>Happiest birthday to my one and only favourite person, my home and the best boyfriend in the world. Once again, Happy Birthday My Love.</p>
+        </div>
+    </div>
+
+    <!-- confetti IN FRONT of modal now with high z-index -->
+    <div id="confettiContainer" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999;"></div>
+
+    <script>
+        const birthday = new Date('2026-04-17T00:00:00'); // test mode: new Date(Date.now() + 10000);
+        let hasShownModal = false;
+        let prevDays = -1, prevHours = -1, prevMinutes = -1, prevSeconds = -1;
+
+        function updateCountdown() {
+            const now = new Date();
+            const difference = birthday - now;
+
+            if (difference > 0) {
+                const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+                updateDigit('days', days, prevDays);
+                updateDigit('hours', hours, prevHours);
+                updateDigit('minutes', minutes, prevMinutes);
+                updateDigit('seconds', seconds, prevSeconds);
+
+                prevDays = days;
+                prevHours = hours;
+                prevMinutes = minutes;
+                prevSeconds = seconds;
+            } else {
+                document.querySelectorAll('.time-unit span').forEach(span => span.innerHTML = '0');
+                if (!hasShownModal) {
+                    startConfetti();
+                    setTimeout(() => {
+                        openModal();
+                    }, 1500); // start modal 1.5s after confetti
+                    hasShownModal = true;
+                }
+            }
+        }
+
+        function updateDigit(id, value, prev) {
+            const elem = document.getElementById(id);
+            if (value !== prev) {
+                elem.classList.add('flip');
+                setTimeout(() => elem.classList.remove('flip'), 600);
+            }
+            elem.innerHTML = value.toString().padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        function openModal() {
+            document.getElementById('celebrationModal').style.display = 'flex';
+        }
+        function closeModal() {
+            document.getElementById('celebrationModal').style.display = 'none';
+        }
+
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.background = ['#C2B561', '#66a3ff', '#FF8282'][Math.floor(Math.random() * 3)];
+            const duration = Math.random() * 2 + 2 + 's';
+            const endRot = (Math.random() * 720) + 'deg';
+            confetti.style.animationDuration = duration;
+            confetti.style.setProperty('--end-rot', endRot);
+            confetti.dataset.endRot = endRot;
+
+            // Pile up logic
+            confetti.addEventListener('animationend', function() {
+                this.style.bottom = '0px';
+                this.style.top = 'auto';
+                this.style.transform = `rotate(${endRot})`;
+                this.style.opacity = '1';
+                // Flatten to thin sheet
+                this.style.width = '12px';
+                this.style.height = '2px';
+            });
+
+            document.getElementById('confettiContainer').appendChild(confetti);
+            // No auto-remove—let it pile forever (or till page close)
+        }
+
+        function startConfetti() {
+            // Continuous rain, no stop — slightly faster spawn for fuller feel
+            setInterval(createConfetti, 200);
+        }
+
+        window.onclick = function(event) {
+            if (event.target === document.getElementById('celebrationModal')) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
